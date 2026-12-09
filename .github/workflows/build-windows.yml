@@ -63,6 +63,7 @@ jobs:
           pnpm --dir packages/runtime run build
 
       - name: Fetch bundled tools (OpenCode, Whisper base)
+        # Unzipped with 7-Zip: the windows-latest image no longer ships unzip in Git Bash (Dec 2026).
         # Large binaries kept out of git. Downloaded from their official releases,
         # each checked against a pinned SHA-256. The Whisper turbo model is left out
         # on purpose (Ricardo, 20 Nov 2026: base model only, smaller installer).
@@ -78,13 +79,13 @@ jobs:
 
           gh release download v1.19.5 -R anomalyco/opencode -p opencode-windows-x64.zip -D "$W"
           check "$W/opencode-windows-x64.zip" 09a6e693157f0887e504f2cf4357a8cbddc5ead5d0dffb9a269dcc47c48640f5
-          unzip -q -o "$W/opencode-windows-x64.zip" -d "$W/oc"
+          7z x -y -bd -o"$W/oc" "$W/opencode-windows-x64.zip" > /dev/null
           cp "$(find "$W/oc" -name opencode.exe | head -1)" "$T/opencode/opencode.exe"
           gh api repos/anomalyco/opencode/contents/LICENSE -H "Accept: application/vnd.github.raw" > "$T/opencode/LICENSE"
 
           gh release download b5454 -R ggml-org/whisper.cpp -p whisper-bin-x64.zip -D "$W"
           check "$W/whisper-bin-x64.zip" 6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb
-          unzip -q -o "$W/whisper-bin-x64.zip" -d "$W/wh"
+          7z x -y -bd -o"$W/wh" "$W/whisper-bin-x64.zip" > /dev/null
           cli="$(find "$W/wh" -name whisper-cli.exe | head -1)"
           cp "$(dirname "$cli")"/* "$T/whisper/Release/"
 
